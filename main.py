@@ -1,21 +1,37 @@
 
 from src.scraper import fetch_articles, fetch_article
 from src.converter import save_article
+from src.sync import sync_articles, get_remote_files
 
 
 def main():
-    articles = fetch_articles(limit=50)
+    articles = {
+        article["id"]: article
+        for article in fetch_articles(limit=50)
+    }
 
-    youtube_id = 360051014713
+    tracked_ids = {360051014713}
 
-    if not any(article["id"] == youtube_id for article in articles):
-        articles.append(fetch_article(youtube_id))
+    for remote in get_remote_files():
+        article_id = (remote.attributes or {}).get("article_id")
 
-    for article in articles:
+        if article_id:
+            tracked_ids.add(int(article_id))
+
+    # Re-fetch previously indexed articles as well.
+    for article_id in tracked_ids:
+        if article_id not in articles:
+            articles[article_id] = fetch_article(article_id)
+
+    file_paths = []
+
+    for article in articles.values():
         file_path = save_article(article)
-        print(f"Saved: {file_path}")
+        file_paths.append(file_path)
 
-    print(f"Successfully saved {len(articles)} articles.")
+    print(f"Scraped {len(file_paths)} articles")
+
+    sync_articles(file_paths)
 
 
 if __name__ == "__main__":

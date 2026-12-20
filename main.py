@@ -2,6 +2,7 @@
 from src.scraper import fetch_articles, fetch_article
 from src.converter import save_article
 from src.sync import sync_articles, get_remote_files
+from src.chunking import estimate_chunks
 
 
 def main():
@@ -18,7 +19,6 @@ def main():
         if article_id:
             tracked_ids.add(int(article_id))
 
-    # Re-fetch previously indexed articles as well.
     for article_id in tracked_ids:
         if article_id not in articles:
             articles[article_id] = fetch_article(article_id)
@@ -32,6 +32,14 @@ def main():
     print(f"Scraped {len(file_paths)} articles")
 
     sync_articles(file_paths)
+
+    # Chunk statistics
+    estimated_chunks = sum(
+        estimate_chunks(path) for path in file_paths
+    )
+
+    print(f"Total files: {len(file_paths)}")
+    print(f"Estimated corpus chunks: {estimated_chunks}")
 
 
 if __name__ == "__main__":

@@ -46,6 +46,10 @@ def save_article(article: dict) -> Path:
 
     content = convert_to_markdown(article)
 
-    file_path.write_text(content, encoding="utf-8")
+    file_path.write_text(
+    content,
+    encoding="utf-8",
+    newline="\n"
+)
 
     return file_path

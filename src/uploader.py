@@ -8,7 +8,7 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-client = OpenAI()
+client = OpenAI(api_key=os.getenv("OPENAI_API_KEY") or os.getenv("API_KEY"))
 
 VECTOR_STORE_ID = os.environ["VECTOR_STORE_ID"]
 ARTICLES_DIR = Path("data/articles")
